@@ -6,7 +6,7 @@
       "name": "@sudobility/consumables_pages_rn",
       "devDependencies": {
         "@eslint/js": "~10.0.1",
-        "@sudobility/consumables_client": "^0.0.46",
+        "@sudobility/consumables_client": "^0.0.47",
         "@sudobility/design": "^1.1.72",
         "@sudobility/types": "^1.11.3",
         "@types/react": "~19.3.0",
@@ -29,7 +29,7 @@
         "vitest": "~4.1.12",
       },
       "peerDependencies": {
-        "@sudobility/consumables_client": "^0.0.46",
+        "@sudobility/consumables_client": "^0.0.47",
         "@sudobility/design": "^1.1.72",
         "@sudobility/types": "^1.11.3",
         "nativewind": ">=4",
@@ -362,7 +362,7 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@sudobility/consumables_client": ["@sudobility/consumables_client@0.0.46", "https://npm.pkg.github.com/download/@sudobility/consumables_client/0.0.46/6fef209437fef857a3edae7df7ef0053c535937e", { "peerDependencies": { "@sudobility/types": "^1.11.3", "react": "^18.0.0 || ^19.0.0" } }, "sha512-za0CQJGJVzzAEYxWIGZaPFdf+wrC5E7yIjg7tcqfZnbDG4N55Y3hn4D6LB1gMtNqxH9Dk1ki9ZnB9t6f7ZBVaw=="],
+    "@sudobility/consumables_client": ["@sudobility/consumables_client@0.0.47", "https://npm.pkg.github.com/download/@sudobility/consumables_client/0.0.47/a27535a348c7beb2e235e93e82f75cb115d8ea55", { "peerDependencies": { "@sudobility/types": "^1.11.3", "react": "^18.0.0 || ^19.0.0" } }, "sha512-JSfg8NkpEN3DUvAt/8J4R2bFmC7A6XDMHUMbU68fwhi1Wqie2Die/po3WDjH6OpYP6lX96DVS0O+p/ME9Lpr1w=="],
 
     "@sudobility/design": ["@sudobility/design@1.1.72", "https://npm.pkg.github.com/download/@sudobility/design/1.1.72/ee29355781de03bb2e14986a51b75f8aaba4cd1b", { "peerDependencies": { "clsx": ">=2.0.0", "tailwind-merge": ">=2.0.0" } }, "sha512-gYRtMzHvVTZqLO3j0R9HLA8+gHnSl2GZ+swbPTL1+itfPIpBt0dr+k5AkaLFYar1pbL5XG+GpPtm/9oguSPj+A=="],
 

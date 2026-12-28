@@ -41,6 +41,8 @@ export type { ConsumableSource } from '@sudobility/types';
 export {
   configureConsumablesRNAdapter,
   createConsumablesRNAdapter,
+  createNativeCreditAdapter,
+  type RevenueCatNativeStore,
   setConsumablesRNUser,
   clearConsumablesRNUser,
   hasConsumablesRNUser,

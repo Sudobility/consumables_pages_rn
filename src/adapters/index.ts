@@ -7,6 +7,8 @@
 export {
   configureConsumablesRNAdapter,
   createConsumablesRNAdapter,
+  createNativeCreditAdapter,
+  type RevenueCatNativeStore,
   setConsumablesRNUser,
   clearConsumablesRNUser,
   hasConsumablesRNUser,

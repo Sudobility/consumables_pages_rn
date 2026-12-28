@@ -247,3 +247,155 @@ export function createConsumablesRNAdapter(): ConsumablesAdapter {
     },
   };
 }
+
+/** Store bridge used by native hosts whose purchase SDK is a different module. */
+export interface RevenueCatNativeStore {
+  configure(options: { apiKey: string }): void | Promise<void>;
+  logIn(userId: string): Promise<unknown>;
+  logOut(): Promise<unknown>;
+  getOfferings(): Promise<{ all: Record<string, RevenueCatNativeOffering> }>;
+  purchasePackage(pkg: RevenueCatNativePackage): Promise<{
+    transaction?: { transactionIdentifier?: string };
+    productIdentifier?: string;
+  }>;
+}
+
+interface RevenueCatNativeOffering {
+  identifier: string;
+  metadata: Record<string, unknown> | null;
+  availablePackages: RevenueCatNativePackage[];
+}
+
+interface RevenueCatNativePackage {
+  identifier: string;
+  product: {
+    identifier: string;
+    title: string;
+    description?: string | null;
+    price: number;
+    priceString: string;
+    currencyCode: string;
+  };
+}
+
+export interface NativeCreditStoreOptions {
+  apiKey: string;
+  source: 'apple' | 'google';
+  getStore(): RevenueCatNativeStore;
+}
+
+/** Creates one billing session with serialized SDK identity changes. */
+export function createNativeCreditAdapter({
+  apiKey,
+  source,
+  getStore,
+}: NativeCreditStoreOptions): ConsumablesAdapter {
+  let configured: Promise<RevenueCatNativeStore> | undefined;
+  let requestedUser: string | undefined;
+  let signedInUser: string | undefined;
+  let pending: Promise<unknown> = Promise.resolve();
+
+  function getConfiguredStore() {
+    configured ??= Promise.resolve()
+      .then(async () => {
+        const store = getStore();
+        await store.configure({ apiKey });
+        return store;
+      })
+      .catch(error => {
+        configured = undefined;
+        throw error;
+      });
+    return configured;
+  }
+
+  async function syncUser(store: RevenueCatNativeStore, userId?: string) {
+    if (userId !== requestedUser || userId === signedInUser) return;
+    if (signedInUser) {
+      await store.logOut();
+      signedInUser = undefined;
+    }
+    if (userId && userId === requestedUser) {
+      await store.logIn(userId);
+      signedInUser = userId;
+    }
+  }
+
+  function serialize<T>(task: () => Promise<T>): Promise<T> {
+    const result = pending.then(task);
+    pending = result.catch(() => undefined);
+    return result;
+  }
+
+  return {
+    setUserId(userId) {
+      requestedUser = userId;
+      return serialize(async () => {
+        if (userId || signedInUser)
+          await syncUser(await getConfiguredStore(), userId);
+      });
+    },
+    async getOfferings() {
+      const { all } = await (await getConfiguredStore()).getOfferings();
+      return {
+        all: Object.fromEntries(
+          Object.entries(all).map(([key, offering]) => [
+            key,
+            {
+              identifier: offering.identifier,
+              metadata: offering.metadata,
+              packages: offering.availablePackages.map(
+                ({ identifier, product }) => ({
+                  packageId: identifier,
+                  productId: product.identifier,
+                  title: product.title,
+                  description: product.description ?? null,
+                  credits: 0,
+                  price: product.price,
+                  priceString: product.priceString,
+                  currencyCode: product.currencyCode,
+                })
+              ),
+            },
+          ])
+        ),
+      };
+    },
+    purchase({ offeringId, packageId }) {
+      const userId = requestedUser;
+      return serialize(async () => {
+        const store = await getConfiguredStore();
+        await syncUser(store, userId);
+        if (!userId || requestedUser !== userId || signedInUser !== userId) {
+          throw new Error('Sign in again before purchasing credits.');
+        }
+        const { all } = await store.getOfferings();
+        const selected = all[offeringId]?.availablePackages.find(
+          pkg => pkg.identifier === packageId
+        );
+        if (!selected)
+          throw new Error('This credit package is no longer available.');
+        if (requestedUser !== userId)
+          throw new Error('The purchasing account changed.');
+        const result = await store.purchasePackage(selected);
+        const transactionId = result.transaction?.transactionIdentifier;
+        if (
+          !transactionId ||
+          result.productIdentifier !== selected.product.identifier
+        ) {
+          throw new Error('The store has not confirmed this purchase yet.');
+        }
+        if (requestedUser !== userId)
+          throw new Error('The purchasing account changed.');
+        return {
+          transactionId,
+          productId: selected.product.identifier,
+          credits: 0,
+          priceCents: Math.round(selected.product.price * 100),
+          currency: selected.product.currencyCode,
+          source,
+        };
+      });
+    },
+  };
+}

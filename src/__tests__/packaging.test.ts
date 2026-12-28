@@ -86,6 +86,8 @@ describe('the public surface', () => {
         'clearConsumablesRNUser',
         'configureConsumablesRNAdapter',
         'createConsumablesRNAdapter',
+        // Native Apple desktop hosts can inject their StoreKit bridge.
+        'createNativeCreditAdapter',
         'hasConsumablesRNUser',
         'setConsumablesRNUser',
       ].sort()
